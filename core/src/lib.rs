@@ -50,7 +50,7 @@ const NOTES: u32 = 25; // 5 UpdateNotes, 6 GetNote
 
 #[no_mangle]
 pub extern "C" fn rmanki_abi_version() -> u32 {
-    5
+    6
 }
 
 fn call<I: Message, O: Message + Default>(b: &Backend, svc: u32, m: u32, i: &I) -> Result<O, String> {
@@ -281,7 +281,7 @@ fn render_card(o: &Open, id: i64) -> Result<Value, String> {
     q = mark("rmanki-type", &q);
     a = mark("rmanki-type-result", &a);
     let mut v = json!({ "card_id": id, "question_html": fix_media(&q, &o.media), "answer_html": fix_media(&a, &o.media), "css": r.css,
-        "typed_answer": typed });
+        "typed_answer": typed, "tags": n.tags });
     for (k, x) in card_state(&c, &n).as_object().unwrap() {
         v[k] = x.clone();
     }

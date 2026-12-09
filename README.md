@@ -40,6 +40,8 @@ The screenshots come from the host emulator (`make emu`) with invented demo deck
 - Automatic backups before an import, a full upload or a full download, plus manual backup and restore from Settings; the number kept is configurable.
 - Black-and-white mode (Settings > Color display) that uses underline and weight instead of colour.
 - Optional swipe gestures to answer (off by default).
+- Settings > Simplify cards (on by default): cleans cards for the e-ink screen while they are drawn (repeated question, nested boxes, deck path, tag line, Front/Back labels, pale colours; see docs/rendering.md). Your stored cards are never changed. Saved in `ui.json` as `simplify`.
+- Settings > Full colour refresh: one slow full-colour redraw of the whole screen every N cards (default 10, 0 = never; `refreshEvery` in `ui.json`). Settings > Refresh screen now, or holding the title bar on any screen, does it at once. Full refreshes flash the panel; that is the price for clean colour and no ghosting (see docs/refresh.md). Tapping the "RmAnki" footer in Settings opens a hidden Refresh test screen to compare the waveforms.
 
 ## What does not work
 

@@ -6,7 +6,7 @@ set(LITEHTML_BUILD_TESTING OFF CACHE BOOL "" FORCE)
 set(LITEHTML_ENABLE_LINT OFF CACHE BOOL "" FORCE)
 add_subdirectory(vendor/litehtml EXCLUDE_FROM_ALL)
 set(CMAKE_AUTOMOC ON)
-add_executable(render-eval main.cpp ../../ui/htmlview.cpp)
+add_executable(render-eval main.cpp ../../ui/htmlview.cpp ../../ui/simplify.cpp)
 target_link_libraries(render-eval Qt6::Gui litehtml)
 
 # optional MicroTeX (MIT) built from sources; tinyxml2 (zlib) vendored

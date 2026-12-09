@@ -68,3 +68,11 @@ Helpers (on the tablet):
 - [ ] Editing: Edit a card, change a field, Save, Undo edit, Close; preview shows the change. Keyboard stays responsive.
 - [ ] Sync on open/close: with an account, open the app (sync starts), close with pending changes (exit may take seconds).
 - [ ] Idle power: leave the card screen alone for 5 minutes; see docs/power.md for the expected zero wakeups.
+
+## 12. Display, colour and simplifier (changes after the first device photo, all UNVERIFIED on the tablet)
+- [ ] Study a card on the Paper Pro with Color display on: colours (deck counts, grade buttons, red/blue emphasis) are clearly stronger than before. Pass: grade buttons read as solid colour fills.
+- [ ] Settings > Refresh test (tap the "RmAnki" footer): tap 0 UFAST, 1 FAST, 2 ANIMATE, 3 CONTENT, 4 UI, then the last button. Note which keeps the colour patches saturated and how long each takes. Pass: CONTENT shows the most colour; tell the developer if UI or another mode looks as good (then menus can use it).
+- [ ] "Refresh now" and holding the title bar for about 1 s: the whole screen flashes once and colours/ghosting are clean. If nothing flashes, the server ignores the request message (docs/refresh.md).
+- [ ] Full colour refresh every N cards: set 5, flip through 6 cards, one flash. Set off: no flashes.
+- [ ] Pen stroke on a card, back to the deck list: no ink on the list; study again: no ink, no Undo button.
+- [ ] Settings > Simplify cards on/off with a double-framed deck (several boxes, deck path, tag line): on shows the question once, no frames, no tag line; off shows the card as stored.

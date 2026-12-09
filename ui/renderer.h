@@ -3,6 +3,7 @@
 #include "coreclient.h"
 #include "htmlview.h"
 #include "penthread.h"
+#include "simplify.h"
 
 #include <QImage>
 #include <QObject>
@@ -27,6 +28,10 @@ public:
 
     const QImage &canvas() const { return m_canvas; }
     int refreshMode() const;
+    // True once after a full-colour refresh was asked for (Settings button, long press on the title, every N cards, Refresh test).
+    // main.cpp then follows the complete update with qtfb requestFullRefresh().
+    bool takeFullRefresh() { const bool b = m_wantFull; m_wantFull = false; return b; }
+    void requestFullRefresh() { m_wantFull = true; scheduleRender(); }
 
 signals:
     void frameReady();
@@ -37,6 +42,8 @@ private slots:
 private:
     enum Icon { BACK, CLOSE, PEN, GEAR, SYNC, UNDO, DOTS, CHEV_R, CHEV_D, CHECK, STATS, SEARCH };
     void render();
+    void applyCardViews(bool front = true, bool back = true);           // (re)load both card views through the simplifier (setting on/off, new card)
+    void drawRefreshTest(QPainter &p, const QRect &area);
     void drawHeader(QPainter &p);
     void drawLoadingView(QPainter &p, const QRect &area);
     void drawErrorView(QPainter &p, const QRect &area);
@@ -96,6 +103,10 @@ private:
     QTimer      m_renderTimer;
 
     bool m_answerRevealed  = false;
+    bool m_wantFull = false, m_simplifyApplied = true;
+    int  m_cardsSinceFull = 0;
+    bool m_refreshTest = false; int m_testMode = -1; // hidden Settings > Refresh test (tap the "RmAnki" footer in Settings)
+    QTimer m_longPress;
     bool m_confirmUpload = false; // sync prompt: second screen before replacing the server
     int  m_scroll = 0, m_scrollMax = 0;   // current list screen (decks, cards, import); reset on state change
     int  m_deckScroll = 0; QString m_prevState;       // deck list scroll kept while another screen is open

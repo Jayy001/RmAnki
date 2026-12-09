@@ -452,7 +452,9 @@ fn colpkg_import_backs_up_first() {
     assert_eq!(v["colpkg"], true);
     assert_eq!(j(rmanki_backup_list())["backups"].as_array().unwrap().len(), 1, "backup made before the replacement");
     assert_eq!(deck("Demo::Math")["total"], 4);
-    assert_eq!(j(rmanki_abi_version_json())["abi"], 5);
+    assert_eq!(j(rmanki_abi_version_json())["abi"], 6);
+    let first = ids("deck:\"Demo::Math\"")[0];
+    assert!(j(rmanki_card_preview(first))["tags"].is_array(), "ABI 6: tags on card JSON");
     close();
 }
 fn rmanki_abi_version_json() -> *mut std::ffi::c_char {

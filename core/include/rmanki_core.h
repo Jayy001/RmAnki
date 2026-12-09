@@ -1,4 +1,4 @@
-/* rmanki_core C ABI (ABI version 5; every addition since 4 is new functions or extra JSON keys). Every function returns a JSON string allocated by the
+/* rmanki_core C ABI (ABI version 6; every addition since 4 is new functions or extra JSON keys). Every function returns a JSON string allocated by the
    library; free it with rmanki_free. Errors are {"error":"..."}. Calls are serialized by a
    global lock but may block on SQLite: call them from a worker thread, never the UI thread. */
 #ifndef RMANKI_CORE_H
@@ -28,6 +28,7 @@ char *rmanki_sync_login(const char *user, const char *pass, const char *endpoint
 char *rmanki_sync(const char *auth_json);
 /* upload=1 replaces the server collection with the local one, 0 replaces the local one; refused if the server state forbids it. Then media sync. */
 char *rmanki_sync_full(const char *auth_json, int upload);
+/* ABI 6: rmanki_next_card / rmanki_card_preview rows gain "tags":[string] (the note's tags, used by the UI to drop a tag line from cards). */
 /* ---- ABI 4 (WP7). All additive; the functions above are unchanged except deck_tree nodes gain total_with_children. ---- */
 /* Study a deck: include_children=0 serves only cards whose own deck is deck_id (counts by search, daily limits not applied). Same JSON as rmanki_next_card. */
 char *rmanki_next_card_ex(int64_t deck_id, int include_children);

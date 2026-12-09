@@ -151,6 +151,9 @@ public:
     void showBackups(); void backupNow(); void backupKeepStep(int d); void backupRestore(const QString &name);
     qint64 lastSync = 0; int pendingChanges = 0;
     bool syncOnOpen = false, syncOnClose = false, penReveal = false, swipeGrade = false, tapZones = false;
+    bool simplifyCards = true;            // ui.json "simplify": render-time card simplifier (ui/simplify.h), default on
+    int  refreshEvery = 10;               // ui.json "refreshEvery": one full colour refresh after this many cards (0 = never)
+    QStringList currentTags() const { return m_tags; }
     void setPref(const QString &which, int v);
     int listScrollKeep = 0;
     QList<QPair<qint64, QString>> deckChoices() const; // non-filtered decks (id, "A::B") for pickers
@@ -187,6 +190,7 @@ private:
 
     QThreadPool m_pool;
     bool m_open = false, m_busy = false;
+    QStringList m_tags;
     QString m_css, m_typed, m_typedExpected; bool m_hasTyped = false, m_typedDone = false, m_autoSync = false;
     int m_flag = 0, m_ops = 0; bool m_susp = false, m_bury = false, m_leech = false;
     QString m_state, m_deckName, m_front, m_back, m_status, m_error, m_dataDir, m_importDir;

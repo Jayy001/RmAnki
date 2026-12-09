@@ -80,6 +80,8 @@ int main(int argc, char *argv[])
             std::lock_guard<std::mutex> writeLock(penThread.writeMutex());
             if (!penThread.penDown()) qtfb.setRefreshMode(renderer.refreshMode()); // keep UFAST mid-stroke
             qtfb.sendCompleteUpdate();
+            // Full-colour refresh asked for (Settings, long press, every N cards, Refresh test): after the update, ask the server to redraw everything.
+            if (renderer.takeFullRefresh() && !penThread.penDown()) qtfb.requestFullRefresh();
         }
     });
 

@@ -174,6 +174,7 @@ void CoreClient::setCardHtml(const QJsonObject &c)
     m_flag = c["flag"].toInt(); m_susp = c["suspended"].toBool(); m_bury = c["buried"].toBool(); m_leech = c["leech"].toBool();
     m_hasTyped = c["typed_answer"].isString(); m_typedExpected = c["typed_answer"].toString(); m_typed.clear(); m_typedDone = false;
     m_css = c["css"].toString();
+    m_tags.clear(); for (const auto &t : c["tags"].toArray()) m_tags << t.toString();
     if (m_hasTyped) // Anki's reviewer styles for the diff; B/W mode uses underline/strike instead of colours
         m_css += m_color ? QStringLiteral("code#typeans{font-size:70%} .typeGood{background:#afa} .typeBad{background:#faa} .typeMissed{background:#ddd}")
                          : QStringLiteral("code#typeans{font-size:70%} .typeGood{text-decoration:underline} .typeBad{text-decoration:line-through;font-weight:bold} .typeMissed{border:2px solid #000}");
@@ -431,6 +432,7 @@ void CoreClient::loadUi()
     for (const auto &v : o["collapsed"].toArray()) m_collapsed.insert(v.toString());
     syncOnOpen = o["syncOpen"].toBool(); syncOnClose = o["syncClose"].toBool(); penReveal = o["penReveal"].toBool();
     swipeGrade = o["swipe"].toBool(); tapZones = o["tapZones"].toBool();
+    simplifyCards = o["simplify"].toBool(true); refreshEvery = qBound(0, o["refreshEvery"].toInt(10), 100);
 }
 
 void CoreClient::saveUi()
@@ -440,7 +442,8 @@ void CoreClient::saveUi()
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
     QJsonArray a; for (const QString &s : m_collapsed) a.append(s);
     f.write(QJsonDocument(QJsonObject{{"color", m_color}, {"collapsed", a}, {"syncOpen", syncOnOpen}, {"syncClose", syncOnClose},
-                                      {"penReveal", penReveal}, {"swipe", swipeGrade}, {"tapZones", tapZones}}).toJson());
+                                      {"penReveal", penReveal}, {"swipe", swipeGrade}, {"tapZones", tapZones},
+                                      {"simplify", simplifyCards}, {"refreshEvery", refreshEvery}}).toJson());
 }
 
 void CoreClient::showSettings()
@@ -887,6 +890,7 @@ void CoreClient::backupRestore(const QString &name)
 void CoreClient::setPref(const QString &w, int v)
 {
     if (w == "syncOpen") syncOnOpen = v; else if (w == "syncClose") syncOnClose = v; else if (w == "penReveal") penReveal = v;
-    else if (w == "swipe") swipeGrade = v; else if (w == "tapZones") tapZones = v;;
+    else if (w == "swipe") swipeGrade = v; else if (w == "tapZones") tapZones = v;
+    else if (w == "simplify") simplifyCards = v; else if (w == "refreshEvery") refreshEvery = qBound(0, v, 100);
     saveUi(); emit settingsChanged();
 }

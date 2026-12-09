@@ -44,13 +44,17 @@ int main(int argc, char **argv) {
         auto rd = [](const QString &p) { QFile f(p); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
         const QString css = rd(qEnvironmentVariable("HV_CSS")), ans = rd(qEnvironmentVariable("HV_ANSWER"));
         HtmlView q, a; q.setMediaDir(qEnvironmentVariable("HV_MEDIA", base)); a.setMediaDir(qEnvironmentVariable("HV_MEDIA", base));
-        q.setHtml(html, css); a.setHtml(ans, css);
+        // HV_SIMPLIFY=1 [HV_DECK="A::B" HV_TAGS="t1 t2"]: run the card simplifier like the app does
+        simplify::Ctx qc, ac; const bool simp = qEnvironmentVariable("HV_SIMPLIFY") == "1";
+        qc.deck = ac.deck = qEnvironmentVariable("HV_DECK"); qc.tags = ac.tags = qEnvironmentVariable("HV_TAGS").split(' ', Qt::SkipEmptyParts);
+        ac.answer = true; ac.question = html;
+        q.setHtml(html, css, simp ? &qc : nullptr); a.setHtml(ans, css, simp ? &ac : nullptr);
         const int cw = W - 2 * pad, qh = q.render(cw), ah = a.render(cw), sep = ans.isEmpty() ? 0 : 44;
         QImage im(W, qMax(300, qh + sep + ah + 2 * pad), QImage::Format_RGB888); im.fill(Qt::white);
         QPainter p(&im); p.setRenderHint(QPainter::Antialiasing); p.setRenderHint(QPainter::TextAntialiasing);
         q.draw(p, pad, pad);
         if (sep) { p.setPen(QPen(QColor(0, 0, 0, 200), 3)); p.drawLine(pad + cw * .15, pad + qh + sep / 2, pad + cw * .85, pad + qh + sep / 2); a.draw(p, pad, pad + qh + sep); }
-        p.end(); im.save(out); printf("%s hv q_h=%d a_h=%d unsupported=%d\n", argv[2], qh, ah, (int)(q.unsupported() || a.unsupported())); return 0;
+        p.end(); im.save(out); printf("%s hv q_h=%d a_h=%d \n", argv[2], qh, ah); return 0;
     }
     bool unsup; QElapsedTimer t; double lay, pnt, mathms = 0; int ch;
     QImage img(W, H, QImage::Format_Grayscale8); img.fill(Qt::white);

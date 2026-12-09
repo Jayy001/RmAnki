@@ -57,12 +57,12 @@ QString HtmlView::imageOcclusion(QString s, bool &fallback)
     return s;
 }
 
-QString HtmlView::preprocess(const QString &html, bool &unsupported)
+QString HtmlView::preprocess(const QString &html)
 {
     using R = QRegularExpression;
     const auto I = R::CaseInsensitiveOption | R::DotMatchesEverythingOption;
     QString s = html;
-    bool ioFallback = false;
+    bool ioFallback = false; // non-rect shapes: plain image, silently (scripts never run)
     s = imageOcclusion(s, ioFallback);
     // audio/video: no playback, show a chip with the file name
     const QString chipStyle = "font-size:60%;border:2px solid #000;border-radius:20px;padding:0 14px;white-space:nowrap";
@@ -74,7 +74,6 @@ QString HtmlView::preprocess(const QString &html, bool &unsupported)
         auto m = R("\\ssrc\\s*=\\s*[\"']([^\"']+)[\"']", I).match(s.mid(a, b - a));
         s.replace(a, b - a + 1, chip(m.hasMatch() ? QFileInfo(m.captured(1)).fileName() : QString("media")));
     }
-    unsupported = ioFallback || s.contains(R("<(script|canvas|iframe)\\b|\\son[a-z]+\\s*=", R::CaseInsensitiveOption));
     s.remove(R("<script[^>]*>.*?</script>", I));
     s.remove(R("<(canvas|iframe)[^>]*>(.*?</\\1>)?", I));
     s.remove(R("<mjx-[^>]*>.*?</mjx-[^>]*>", I));
@@ -85,9 +84,6 @@ QString HtmlView::preprocess(const QString &html, bool &unsupported)
     // rslib emits <span class="rmanki-sound" data-src=".."> (file name after "[sound: "); raw [sound:x] also handled
     s.replace(R("<span class=\"rmanki-sound\" data-src=\"[^\"]*\">\\[sound: ([^\\]]*)\\]</span>"), chip("\\1"));
     s.replace(R("\\[sound:([^\\]]*)\\]"), chip("\\1"));
-    if (unsupported)
-        s.prepend("<div style=\"border:3px solid #000;padding:8px 12px;margin-bottom:16px;font-size:70%\">"
-                  "This card needs scripting (not supported). Showing static content.</div>");
     return s;
 }
 
@@ -113,18 +109,20 @@ void HtmlView::loadFonts(QString &css)
     css.remove(R("@import[^;]*;", R::CaseInsensitiveOption));
 }
 
-void HtmlView::setHtml(const QString &html, const QString &css)
+void HtmlView::setHtml(const QString &html, const QString &css, const simplify::Ctx *sc)
 {
     m_html = html; m_doc.reset(); m_docHeight = m_layoutWidth = 0; m_ioCount = 0;
     if (html.trimmed().isEmpty()) return;
     m_c.reset(new QtContainer);
     m_c->W = 1620; m_c->H = 2160; m_c->base = m_media;
     QString c = css; loadFonts(c);
+    simplify::Ctx ctx; if (sc) { ctx = *sc; c = simplify::css(c, &ctx.dark); }
     // Anki css assumes a ~20 px card font on a desktop; the screen body here is 52 px, so scale px lengths to match
     { QString o; qsizetype last = 0; const QRegularExpression px("(?<![\\w.])(\\d+(?:\\.\\d+)?)px");
       for (auto it = px.globalMatch(c); it.hasNext();) { auto m = it.next(); o += c.mid(last, m.capturedStart() - last) + QString::number(m.captured(1).toDouble() * CSS_SCALE, 'f', 1) + "px"; last = m.capturedEnd(); }
       c = o + c.mid(last); }
-    QString s = preprocess(html, m_unsupported);
+    QString s = preprocess(html);
+    if (sc) s = simplify::html(s, ctx);
     if (s.contains("\\(") || s.contains("\\[")) s = m_c->math.rewrite(s);
     s = "<style>.card{text-align:center}" + c + "</style><div class=\"card\">" + s + "</div>";
     m_doc = document::createFromString(s.toUtf8().constData(), m_c.get(), master_css, DEFAULT_CSS);

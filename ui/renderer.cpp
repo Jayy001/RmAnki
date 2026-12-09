@@ -38,11 +38,13 @@ Renderer::Renderer(CoreClient *anki,
         if (m_prevState == "DECKS" && st != "DECKS") m_deckScroll = m_scroll;
         const bool toDecks = st == "DECKS" && m_prevState != "DECKS";
         m_prevState = st;
+        if (st != "STUDY") { std::lock_guard<std::mutex> lock(m_penThread->shmMutex()); m_penThread->clearStrokes(); } // leaving study: pen ink and undo stack go
+        if (st != "SETTINGS") { m_refreshTest = false; m_testMode = -1; }
         m_scroll = toDecks ? m_deckScroll : 0; // coming back to the list keeps its place
         m_menuDeck = -1; m_menuConfirm = false; m_pop.clear(); m_rowConfirm = 0; scheduleRender(); });
     connect(m_anki, &CoreClient::noticeRaised,           this, [this](const QString &s) { m_toast = s; scheduleRender(); });
     connect(m_anki, &CoreClient::deckDataChanged,        this, [this] { m_hitRects.clear(); m_menuDeck = -1; scheduleRender(); }); // row indices changed: old hit rects are void
-    connect(m_anki, &CoreClient::settingsChanged,        this, &Renderer::scheduleRender);
+    connect(m_anki, &CoreClient::settingsChanged,        this, [this] { if (m_simplifyApplied != m_anki->simplifyCards) applyCardViews(); else scheduleRender(); });
     connect(m_anki, &CoreClient::syncChanged,            this, &Renderer::scheduleRender);
     connect(m_anki, &CoreClient::importFilesChanged,     this, &Renderer::scheduleRender);
     connect(m_anki, &CoreClient::currentFrontChanged,    this, [this] {
@@ -52,13 +54,12 @@ Renderer::Renderer(CoreClient *anki,
             std::lock_guard<std::mutex> lock(m_penThread->shmMutex());
             m_penThread->clearStrokes();
         }
-        m_frontView->setHtml(m_anki->currentFront(), m_anki->currentCss());
-        scheduleRender();
+        if (m_anki->currentState() == "STUDY" && m_anki->refreshEvery > 0 && ++m_cardsSinceFull >= m_anki->refreshEvery) { m_cardsSinceFull = 0; m_wantFull = true; }
+        applyCardViews(true, false);
     });
     connect(m_anki, &CoreClient::revealRequested, this, [this] { m_answerRevealed = true; scheduleRender(); });
     connect(m_anki, &CoreClient::currentBackChanged,     this, [this] {
-        m_backView->setHtml(m_anki->currentBack(), m_anki->currentCss());
-        scheduleRender();
+        applyCardViews(false, true);
     });
     connect(m_anki, &CoreClient::currentRemainingChanged,this, &Renderer::scheduleRender);
     connect(m_anki, &CoreClient::statusMessageChanged,   this, &Renderer::scheduleRender);
@@ -69,10 +70,23 @@ Renderer::Renderer(CoreClient *anki,
     connect(m_backView, &HtmlView::imageLoaded, this, &Renderer::scheduleRender);
     connect(penThread, &PenThread::penFirstStroke, this, &Renderer::scheduleRender);
 
+    m_longPress.setSingleShot(true); m_longPress.setInterval(800);
+    connect(&m_longPress, &QTimer::timeout, this, [this] { m_dragged = true; m_toast = QStringLiteral("Refreshing screen"); requestFullRefresh(); }); // long press on the title
     m_renderTimer.setSingleShot(true);
     m_renderTimer.setInterval(0);
     connect(&m_renderTimer, &QTimer::timeout, this, [this] { render(); });
 
+    scheduleRender();
+}
+
+void Renderer::applyCardViews(bool front, bool back)
+{
+    m_simplifyApplied = m_anki->simplifyCards;
+    simplify::Ctx qc; qc.deck = m_anki->currentDeckName(); qc.tags = m_anki->currentTags();
+    simplify::Ctx ac = qc; ac.answer = true; ac.question = m_anki->currentFront();
+    const bool on = m_anki->simplifyCards;
+    if (front) m_frontView->setHtml(m_anki->currentFront(), m_anki->currentCss(), on ? &qc : nullptr);
+    if (back) m_backView->setHtml(m_anki->currentBack(), m_anki->currentCss(), on ? &ac : nullptr);
     scheduleRender();
 }
 
@@ -82,12 +96,18 @@ void Renderer::scheduleRender()
         m_renderTimer.start();
 }
 
-// Colour display on: the existing modes. Off (B/W, or faster updates): one step faster everywhere.
+// Waveform for FULL-frame updates (qtfb constants in ui/common.h, semantics: vendor/rm-appload/shim/src/fb-shim.cpp translateWaveformMode:
+// GC16 0x02 -> CONTENT, GL16 0x03 -> UI, DU 0x01 -> FAST, A2 0x04 -> ANIMATE; UFAST is below DU).
+// Colour on: Gallery 3 only shows full colour with the slow GC16-class waveform (CONTENT), so card screens and the deck list use it;
+// forms/lists/settings use UI (GL16) to stay quicker. Pen strokes are the only thing sent with UFAST (PenThread), and the view mode is restored at pen-up.
+// Colour off (B/W): FAST everywhere. The Refresh test screen can force any mode.
 int Renderer::refreshMode() const
 {
-    const QString &state = m_anki->currentState();
-    if (state == QStringLiteral("STUDY") || state == QStringLiteral("DONE")) return REFRESH_MODE_UFAST;
-    return m_anki->colorDisplay() ? REFRESH_MODE_ANIMATE : REFRESH_MODE_FAST;
+    if (m_refreshTest && m_testMode >= 0) return m_testMode;
+    if (!m_anki->colorDisplay()) return REFRESH_MODE_FAST;
+    const QString &st = m_anki->currentState();
+    static const QSet<QString> colourScreens = {"STUDY", "DONE", "DECKS", "STATS", "PREVIEW"};
+    return colourScreens.contains(st) ? REFRESH_MODE_CONTENT : REFRESH_MODE_UI;
 }
 
 void Renderer::text(QPainter &p, const QRect &r, int flags, const QString &s, int px, bool bold,
@@ -186,6 +206,7 @@ void Renderer::drawIcon(QPainter &p, Icon ic, const QRect &r, const QColor &c)
 void Renderer::goBack()
 {
     const QString s = m_anki->currentState();
+    if (m_refreshTest) { m_refreshTest = false; m_testMode = -1; scheduleRender(); return; }
     if (s == "PREVIEW") m_anki->backToCards();
     else if (s == "ACCOUNT" || s == "BACKUPS") m_anki->showSettings();
     else if (s == "FORM") m_anki->formClose();
@@ -301,11 +322,11 @@ void Renderer::drawHeader(QPainter &p)
         text(p, QRect(right - nw - 12, 6, nw + 12, 56), Qt::AlignVCenter | Qt::AlignRight, n, 44, true);
         const QRect bar(right - bw, 70, bw, 22);
         p.save(); p.setRenderHint(QPainter::Antialiasing);
-        p.setPen(QPen(col("#6b7aa8"), 3)); p.setBrush(m_anki->colorDisplay() ? QColor("#dfe4f3") : QColor(Qt::white));
+        p.setPen(QPen(col("#3649b8"), 3)); p.setBrush(m_anki->colorDisplay() ? QColor("#c3cdf0") : QColor(Qt::white));
         p.drawRoundedRect(bar, 11, 11);
         if (total > 0) {
             const int fill = int((bar.width() - 6) * (1.0 - double(remaining) / total));
-            if (fill > 4) { p.setPen(Qt::NoPen); p.setBrush(col("#7d8fcf")); p.drawRoundedRect(QRect(bar.left() + 3, bar.top() + 3, fill, bar.height() - 6), 8, 8); }
+            if (fill > 4) { p.setPen(Qt::NoPen); p.setBrush(col("#3649b8")); p.drawRoundedRect(QRect(bar.left() + 3, bar.top() + 3, fill, bar.height() - 6), 8, 8); }
         }
         p.restore();
     }
@@ -365,7 +386,7 @@ void Renderer::drawDecksView(QPainter &p, const QRect &area)
     const QRect nd(690, area.top(), 280, LIST_HDR);
     text(p, nd, Qt::AlignVCenter | Qt::AlignHCenter, QStringLiteral("+ New deck"), 36, false, QColor("#555"));
     addHit(nd, [this] { m_anki->newDeckForm(); });
-    static const char *hdr[4] = {"New", "Learn", "Due", "Progress"}, *hc[4] = {"#2f6fdb", "#c2185b", "#1f9d1f", "#2d3a99"};
+    static const char *hdr[4] = {"New", "Learn", "Due", "Progress"}, *hc[4] = {"#1745b8", "#a00d4a", "#0d7a0d", "#1a2578"};
     for (int k = 0; k < 4; ++k)
         text(p, QRect(COLX[k] - 70, area.top(), 140, LIST_HDR), Qt::AlignCenter, QString::fromLatin1(hdr[k]), 32, !m_anki->colorDisplay(), col(hc[k]), false, !m_anki->colorDisplay() && k == 0);
     p.fillRect(PAD, area.top() + LIST_HDR, W - 2 * PAD, 2, Qt::black);
@@ -408,7 +429,7 @@ void Renderer::drawDecksView(QPainter &p, const QRect &area)
         if (anyKids) x += 70;
         text(p, QRect(x, rowR.top(), 1030 - x, ROW_H), Qt::AlignVCenter, d.title, 54, true, Qt::black, filtered, filtered && !colour);
         const int cnt[3] = {d.newC, d.learnC, d.dueC};
-        static const char *cc[3] = {"#2f6fdb", "#c2185b", "#1f9d1f"};
+        static const char *cc[3] = {"#1745b8", "#a00d4a", "#0d7a0d"};
         for (int c = 0; c < 3; ++c)
             text(p, QRect(COLX[c] - 60, rowR.top(), 120, ROW_H), Qt::AlignCenter, QString::number(cnt[c]), 42, cnt[c] > 0 && !colour, cnt[c] ? col(cc[c]) : QColor("#999"));
         // progress = cards_studied / cards_total of the deck and its subdecks (empty deck: dash)
@@ -562,14 +583,14 @@ void Renderer::drawStudyView(QPainter &p, const QRect &)
         return;
     }
     const QStringList &lab = m_anki->currentButtonLabels();
-    static const char *names[] = {"Again", "Hard", "Good", "Easy"}, *cols[] = {"#8b1a2b", "#b8660a", "#1e7a1e", "#1f3a8a"};
+    static const char *names[] = {"Again", "Hard", "Good", "Easy"}, *cols[] = {"#a3001b", "#b34700", "#0d6b0d", "#14308a"};
     const int bw = 290, bh = 115, gap = 40, x0 = (W - (4 * bw + 3 * gap)) / 2, by = 2025;
     const bool colour = m_anki->colorDisplay();
     for (int i = 0; i < 4; ++i) {
         const QRect r(x0 + i * (bw + gap), by, bw, bh);
         text(p, QRect(r.left(), by - 62, bw, 56), Qt::AlignCenter, i < lab.size() ? lab[i] : QString(), 40, true);
         const QColor c = col(cols[i]);
-        drawButton(p, r, QString::fromLatin1(names[i]), c, Qt::white, c, 28, colour ? 4 : (i == 0 ? 7 : 4), 54);
+        drawButton(p, r, QString::fromLatin1(names[i]), c, colour ? c : QColor(Qt::white), colour ? QColor(Qt::white) : c, 28, colour ? 4 : (i == 0 ? 7 : 4), 54);
         addHit(r, [this, i] { m_anki->answerCard(i + 1); });
     }
     if (m_anki->tapZones) { // optional: tap the card body, left to right = Again / Hard / Good / Easy (quarters)
@@ -792,8 +813,38 @@ void Renderer::drawStepper(QPainter &p, const QRect &cr, const QString &val, std
     addHit(mn, [step] { step(-1); }); addHit(pl, [step] { step(1); });
 }
 
+void Renderer::drawRefreshTest(QPainter &p, const QRect &area)
+{
+    int y = area.top() + 24;
+    static const char *names[] = {"UFAST", "FAST", "ANIMATE", "CONTENT", "UI"};
+    const int cur = m_testMode;
+    text(p, QRect(PAD, y, W - 2 * PAD, 150), Qt::AlignLeft | Qt::TextWordWrap, QStringLiteral("Refresh test. Tap a mode: this whole screen is redrawn with that qtfb waveform (numbers from qtfb common.h). Compare the colour patches and the text, then tell the developer which mode looks best."), 38, false, QColor("#444"));
+    y += 170;
+    text(p, QRect(PAD, y, W - 2 * PAD, 60), Qt::AlignVCenter, cur < 0 ? QStringLiteral("Last mode sent: app default for this screen (%1)").arg(QString::fromLatin1(names[refreshMode()])) : QStringLiteral("Last mode sent: %1 (%2)%3").arg(QString::fromLatin1(names[cur])).arg(cur).arg(m_wantFull ? QStringLiteral(" + full refresh") : QString()), 42, true);
+    y += 80;
+    static const char *sw[] = {"#d00000", "#e86a00", "#f2c200", "#0a8a0a", "#00a0b0", "#1040d0", "#7020c0", "#d0108a"};
+    const int sw_w = (W - 2 * PAD) / 8;
+    for (int i = 0; i < 8; ++i) p.fillRect(QRect(PAD + i * sw_w, y, sw_w - 8, 150), QColor(sw[i]));
+    y += 160;
+    for (int i = 0; i < 8; ++i) p.fillRect(QRect(PAD + i * sw_w, y, sw_w - 8, 90), QColor::fromRgb(i * 255 / 7, i * 255 / 7, i * 255 / 7));
+    y += 110;
+    for (int i = 0; i < 8; ++i) { const QColor c = QColor(sw[i]).lighter(170); p.fillRect(QRect(PAD + i * sw_w, y, sw_w - 8, 90), c); }
+    y += 120;
+    text(p, QRect(PAD, y, W - 2 * PAD, 140), Qt::AlignLeft | Qt::TextWordWrap, QStringLiteral("The quick brown fox jumps over the lazy dog. Cardi/o- heart. 0123456789"), 52, false, Qt::black);
+    y += 160;
+    for (int m = 0; m <= 5; ++m) {
+        const QRect r(PAD, y, W - 2 * PAD, 130);
+        const bool full = m == 5, on = full ? (m_wantFull) : cur == m;
+        const QString label = full ? QStringLiteral("3  CONTENT + request full refresh (flashes the whole screen)") : QStringLiteral("%1  %2").arg(m).arg(QString::fromLatin1(names[m]));
+        drawButton(p, r, label, Qt::black, on ? Qt::black : Qt::white, on ? Qt::white : Qt::black, 24, 3, 48);
+        addHit(r, [this, m, full] { m_testMode = full ? REFRESH_MODE_CONTENT : m; if (full) requestFullRefresh(); else scheduleRender(); });
+        y += 150;
+    }
+}
+
 void Renderer::drawSettingsView(QPainter &p, const QRect &area)
 {
+    if (m_refreshTest) { drawRefreshTest(p, area); return; }
     int y = area.top() + 24 - m_scroll;
     p.save(); p.setClipRect(area);
     const QRect clip = area;
@@ -838,6 +889,12 @@ void Renderer::drawSettingsView(QPainter &p, const QRect &area)
     heading(QStringLiteral("Display"));
     toggle(QStringLiteral("Color display"), QStringLiteral("Turn off for black-and-white tablets, or for faster screen updates on Paper Pro."), m_anki->colorDisplay(),
            [this] { m_anki->setColorDisplay(!m_anki->colorDisplay()); });
+    toggle(QStringLiteral("Simplify cards"), QStringLiteral("Cleans cards for the e-ink screen as they are drawn: no repeated question, no nested boxes, no deck path or tag line, no Front/Back labels, stronger colours. Your cards are not changed."), m_anki->simplifyCards,
+           [this] { m_anki->setPref("simplify", !m_anki->simplifyCards); });
+    row(QStringLiteral("Full colour refresh"), QStringLiteral("Redraw the whole screen with the slow full-colour waveform after this many cards (0 = never). Clears ghosting and washed-out colour; the screen flashes."), 560,
+        [&](const QRect &cr) { drawStepper(p, cr, m_anki->refreshEvery ? QString::number(m_anki->refreshEvery) : QStringLiteral("off"), [this](int d) { m_anki->setPref("refreshEvery", qBound(0, m_anki->refreshEvery + 5 * d, 100)); }); });
+    row(QStringLiteral("Refresh screen now"), QStringLiteral("One full-colour refresh of the whole screen. Holding the title bar does the same, on any screen."), 260,
+        [&](const QRect &cr) { btn(cr, 0, 1, QStringLiteral("Refresh"), [this] { requestFullRefresh(); }); });
     toggle(QStringLiteral("Write, then reveal"), QStringLiteral("Pen mode: write your answer on the question first. Tapping the card does not reveal it; only Show answer does, and your strokes stay."), m_anki->penReveal,
            [this] { m_anki->setPref("penReveal", !m_anki->penReveal); });
     heading(QStringLiteral("Sync"));
@@ -862,6 +919,7 @@ void Renderer::drawSettingsView(QPainter &p, const QRect &area)
     row(QStringLiteral("Import deck file"), QStringLiteral("Add .apkg or .colpkg files copied to ") + m_anki->importDir(), 260,
         [&](const QRect &cr) { btn(cr, 0, 1, QStringLiteral("Import"), [this] { m_anki->showImport(); }); });
     text(p, QRect(0, y + 10, W, 50), Qt::AlignCenter, QStringLiteral("RmAnki"), 34, true, QColor("#555"));
+    hit(QRect(W / 2 - 200, y, 400, 70), [this] { m_refreshTest = true; m_testMode = -1; scheduleRender(); }); // hidden: tap the footer for the Refresh test
     p.restore();
     m_scrollMax = qMax(0, y + m_scroll + 80 - H);
     if (m_scrollMax > 0) p.fillRect(W - 12, area.top() + int(double(m_scroll) / m_scrollMax * (area.height() - 200)), 8, 160, Qt::black);
@@ -1198,7 +1256,9 @@ void Renderer::handleTouch(int x, int y, int inputType)
 {
     if (inputType == INPUT_TOUCH_PRESS) {
         m_touchDown = QPoint(x, y); m_dragged = false; m_pressPoint = m_touchDown;
+        if (y < HDR_H && x > 120 && x < 800) m_longPress.start(); // title: hold for a full-colour refresh
     } else if (inputType == INPUT_TOUCH_RELEASE) {
+        m_longPress.stop();
         if (m_dragged) return;
         if (!m_toast.isEmpty()) { m_toast.clear(); scheduleRender(); }
         const QPoint d = QPoint(x, y) - m_pressPoint;
@@ -1217,6 +1277,7 @@ void Renderer::handleTouch(int x, int y, int inputType)
             }
         }
     } else if (inputType == INPUT_TOUCH_UPDATE) {
+        if ((QPoint(x, y) - m_pressPoint).manhattanLength() > 30) m_longPress.stop();
         const QString s = m_anki->currentState();
         const bool list = s == "IMPORT" || s == "DECKS" || s == "CARDS" || s == "SETTINGS" || s == "MOVE" || s == "BACKUPS" || s == "SEARCH";
         if (list && m_menuDeck < 0 && m_pop.isEmpty()) {

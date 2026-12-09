@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage: sh scripts/test-ui-emu.sh [sync|pen|wp9|wpA|wpB|wpC|big]   (no argument = everything; ~12 min)
+# Usage: sh scripts/test-ui-emu.sh [sync|pen|simplify|wp9|wpA|wpB|wpC|big]   (no argument = everything; ~12 min)
 # Headless UI test against fakeqtfb. Every scenario ASSERTS its outcome (pixel counts, collection DB, sync.json, sync server);
 # a final PASS/FAIL table is printed and the exit code is 1 if anything failed. Screenshots land in docs/*-shots/ (old ones are deleted first).
 # Needs: make emu-build, core built (scripts/test-core.sh). See docs/emulator.md.
@@ -139,13 +139,48 @@ ck "pen: Undo removed stroke 2 only" test "$(n 03-undo "$S2")" -lt $(( $(n 02-tw
 ck "pen: stroke 1 survives Undo" test "$(n 03-undo "$S1")" -gt $(( $(n 05-erased "$S1") + 500 ))
 ck "pen: flip keeps stroke 1" test "$(n 04-flip-keeps-stroke "$S1")" -gt $(( $(n 05-erased "$S1") + 500 ))
 ck "pen: eraser removes stroke 1" test "$(n 05-erased "$S1")" -lt $(( $(n 01-stroke "$S1") - 500 ))
-U="1180 1830 1340 1900"   # the Undo button exists only while the card has strokes
-ck "pen: Undo button present with strokes (04), gone after erase (05) and on the next card (06)" test "$(n 04-flip-keeps-stroke "$U")" -gt 300 -a "$(n 05-erased "$U")" -lt 100 -a "$(n 06-next-card-clear "$U")" -lt 100
+UB="1180 1830 1340 1900"   # the Undo button exists only while the card has strokes
+ck "pen: Undo button present with strokes (04), gone after erase (05) and on the next card (06)" test "$(n 04-flip-keeps-stroke "$UB")" -gt 300 -a "$(n 05-erased "$UB")" -lt 100 -a "$(n 06-next-card-clear "$UB")" -lt 100
 ck "pen: pen events logged by the client" grep -q '^PEN stroke' $T/pen.log
-shots $P 6 5
+# strokes must not outlive the study screen: stroke, back to the deck list, list identical to a stroke-free one, study again: no strokes, no Undo button
+run "click:800,899;wait:800;click:$BACK;wait:800;shot:$P/07-decks-reference.png;click:800,899;wait:800;pen:200,700,1300,760,60,60;shot:$P/08-stroke-before-back.png;click:$BACK;wait:800;shot:$P/09-decks-after-stroke.png;click:800,899;wait:800;shot:$P/10-study-again.png;quit"
+ck "pen: stroke visible before leaving study" test "$(n 08-stroke-before-back "$S1")" -gt $(( $(n 10-study-again "$S1") + 500 ))
+ck "pen: deck list after back has no stroke (identical to the stroke-free list)" cmp -s $P/07-decks-reference.png $P/09-decks-after-stroke.png
+ck "pen: study again starts without strokes (no Undo button, stroke gone)" test "$(n 08-stroke-before-back "$UB")" -gt 300 -a "$(n 10-study-again "$UB")" -lt 100
+shots $P 10 8
 echo "pen done; shots in $P"
 
 fi
+if [ -z "$1" ] || [ "$1" = simplify ]; then
+# ---- card simplifier: rule unit tests, golden before/after of invented cards, setting persisted, refresh controls ----
+SC=simplify
+ck "simplify: rule unit tests (ui/simplify_test)" $B/ui/simplify_test
+RE=tools/render-eval; SG=docs/simplify-shots
+ck "simplify: golden before/after PNGs rendered (14)" sh -c "sh $RE/simplify-golden.sh $RE/build $SG >$T/sg.log 2>&1 && [ \$(ls $SG/*.png | wc -l) = 14 ]"
+hh() { python3 -I -c "from PIL import Image; import sys; print(Image.open(sys.argv[1]).height)" $1; }
+ck "simplify: double-frame card is much shorter after (01)" test "$(hh $SG/01-double-frame-dup-front-after.png)" -lt $(( $(hh $SG/01-double-frame-dup-front-before.png) * 6 / 10 ))
+ck "simplify: Prettify-like card (hr without id, subdeck path) is shorter after (06)" test "$(hh $SG/06-prettify-like-hr-without-id-after.png)" -lt "$(hh $SG/06-prettify-like-hr-without-id-before.png)"
+ck "simplify: MCQ answer keeps its hidden-in-question explanations (07 after not shorter than 80% of before)" test "$(hh $SG/07-mcq-hidden-explanations-kept-after.png)" -ge $(( $(hh $SG/07-mcq-hidden-explanations-kept-before.png) * 8 / 10 ))
+ck "simplify: image/cloze/table card unchanged in height (04)" test "$(hh $SG/04-keep-image-cloze-table-after.png)" -le $(( $(hh $SG/04-keep-image-cloze-table-before.png) ))
+dd() { python3 -I -c "
+from PIL import Image; import sys
+im=Image.open(sys.argv[1]).convert('L'); print(sum(1 for v in im.getdata() if v<60))" $1; }
+ck "simplify: dark card keeps its dark background (05)" test "$(dd $SG/05-dark-theme-kept-after.png)" -gt 100000
+# the app: setting defaults on, persisted off, Refresh test screen reachable, no scripting banner in the code
+T7=$T/t7; mkdir -p $T7/imp; cp tests/fixtures/demo.apkg $T7/imp/
+export RMANKI_DATA=$T7/data RMANKI_IMPORT_DIR=$T7/imp; unset RMANKI_PEN_LOG
+run "click:810,1080;click:800,290;wait:3000;quit"
+run "click:1306,66;wait:800;drag:800,1000,300;wait:300;shot:$SG/20-settings-display.png;quit"
+ck "simplify: Settings screen with the new rows renders" test "$(dk $SG/20-settings-display.png 0 130 1620 2160)" -gt 5000
+run "click:1306,66;wait:800;drag:800,1900,300;drag:800,1900,300;drag:800,1900,300;click:810,2115;wait:500;click:800,1500;wait:500;shot:$SG/21-refresh-test.png;click:$BACK;wait:500;shot:$SG/22-back-to-settings.png;quit"
+ck "simplify: hidden Refresh test screen opens (mode buttons drawn) and Back returns to Settings" test "$(dk $SG/21-refresh-test.png 0 900 1620 1900)" -gt 20000 -a "$(md5sum < $SG/21-refresh-test.png)" != "$(md5sum < $SG/22-back-to-settings.png)"
+ck "simplify: no 'needs scripting' notice left in ui/" test -z "$(grep -rl 'needs scripting' ui)"
+printf '{"simplify": false, "refreshEvery": 5}' > $T7/data/ui.json
+run "click:800,599;wait:800;click:800,1300;wait:300;quit"
+ck "simplify: ui.json with simplify off loads and keeps its keys" grep -q '"simplify"' $T7/data/ui.json
+echo "simplify done; shots in $SG"
+fi
+
 if [ -z "$1" ] || [ "$1" = wpA ]; then
 # ---- Step A scenario: card css+media, deck forms (new/rename/delete), add cards, progress, card actions, undo wiring, move/delete cards ----
 # Coordinates (1620x2160): deck rows centre 299+150*i; study dots (1437,202); popup items 120 px, flag swatches 93 px apart; list row dots (1544, 299+130*i).

@@ -251,6 +251,6 @@ fn edit_fields_and_undo() {
     // errors: wrong field count, bad JSON; nothing to undo afterwards is an error not a crash
     assert!(raw(unsafe { rmanki_note_update(card, cs("[\"only one\"]").as_ptr()) }).get("error").is_some());
     assert!(raw(unsafe { rmanki_note_update(card, cs("nope").as_ptr()) }).get("error").is_some());
-    assert_eq!(rmanki_abi_version(), 5);
+    assert_eq!(rmanki_abi_version(), 6);
     close();
 }

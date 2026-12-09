@@ -1,0 +1,70 @@
+[
+ {
+  "name": "01-double-frame-dup-front",
+  "deck": "Anatomy::Roots",
+  "tags": [
+   "combining_form",
+   "anatomy"
+  ],
+  "q": "<div class=\"card-container\"><div class=\"deck\">Anatomy::Roots::Heart and vessels</div><div class=\"label\">Front</div><div class=\"f\">Cardi/o-</div><div class=\"tags\">combining_form anatomy</div></div>",
+  "a": "<div class=\"card-container\"><div class=\"deck\">Anatomy::Roots::Heart and vessels</div><div class=\"label\">Front</div><div class=\"f\">Cardi/o-</div><div class=\"label\">Back</div><div><b>Definition:</b><ul><li>From Greek <i>kardia</i>, heart.</li></ul><b>Example:</b><ul><li><span class=\"emph\">Cardi</span>omegaly: enlarged heart.</li></ul></div><br><br><div class=\"tags\">combining_form anatomy</div></div>",
+  "css": ".card-container{font-family:Arial;font-size:20px;text-align:left;color:#555;background:#f7f4ea;border:3px solid #9bb;border-radius:14px;box-shadow:4px 4px 8px #999;padding:24px;max-width:600px;width:90%;margin:20px auto}\n.deck{font-size:14px;color:#bbb}.tags{font-size:14px;color:#c9c9c9}.label{font-weight:bold;color:#9fd3a6;background:#d6f2da}.emph{color:#ff0000;font-weight:bold}"
+ },
+ {
+  "name": "02-front-back-labels",
+  "deck": "Languages::Latin",
+  "tags": [
+   "latin"
+  ],
+  "q": "<div>Front:</div><div>aqua</div><br><br>",
+  "a": "<div>Front:</div><div>aqua</div><div>Back:</div><div>water</div><p>&nbsp;</p>",
+  "css": ".card{font-size:20px}"
+ },
+ {
+  "name": "03-pastel-and-light-grey",
+  "deck": "Misc",
+  "tags": [],
+  "q": "<div style=\"color:#ccc\">light grey question text</div><div class=\"pa\">pastel on pastel label</div>",
+  "a": "<div style=\"color:#ccc\">light grey question text</div><div class=\"pa\">pastel on pastel label</div><div class=\"rd\">Red emphasis stays red</div><div class=\"bl\">Blue emphasis stays blue</div>",
+  "css": ".card{background:#fdfdfd;color:#888}.pa{color:#9fd3a6;background:#c8f0cf}.rd{color:#ff2020}.bl{color:#4070ff}"
+ },
+ {
+  "name": "04-keep-image-cloze-table",
+  "deck": "Geo",
+  "tags": [
+   "maps"
+  ],
+  "q": "<div>The capital of <span class=\"cloze\">[...]</span> is Paris.</div><img src=\"farm-map.png\" style=\"max-width:100%\"><table border=\"1\"><tr><td>Front</td><td>x</td></tr><tr><td>1</td><td>2</td></tr></table>",
+  "a": "<div>The capital of <span class=\"cloze\">France</span> is Paris.</div><img src=\"farm-map.png\" style=\"max-width:100%\"><table border=\"1\"><tr><td>Front</td><td>x</td></tr><tr><td>1</td><td>2</td></tr></table><div>\\(x^2+y^2=z^2\\)</div>",
+  "css": ".card{font-size:20px}.cloze{font-weight:bold;color:#0000ff}"
+ },
+ {
+  "name": "05-dark-theme-kept",
+  "deck": "Night",
+  "tags": [],
+  "q": "<div>Dark card question</div>",
+  "a": "<div>Dark card question</div><hr id=answer><div>Dark card answer</div>",
+  "css": ".card{background:#161616;color:#eeeeee;font-size:20px}"
+ },
+ {
+  "name": "06-prettify-like-hr-without-id",
+  "deck": "Languages::Greek",
+  "tags": [
+   "combining_form",
+   "greek"
+  ],
+  "q": "<div class=\"pf side-front\"><div class=\"pdeck\">Languages::Greek::Roots::Body</div><div class=\"pfield\"><p>Gastr/o-</p></div><div class=\"ptags\">combining_form greek</div></div><script>document.title=1</script>",
+  "a": "<div class=\"pf side-back\"><div class=\"pdeck\">Languages::Greek::Roots::Body</div><div class=\"pfield\"><p>Gastr/o-</p><hr class=\"pdiv\"><p><strong>Definition:</strong></p><ul><li>From Greek <i>gaster</i>, stomach.</li></ul></div><div class=\"ptags\">combining_form greek</div></div><script>document.title=2</script>",
+  "css": ".card{background-color:#cfd6d8;padding:0.5em}.pf{background-color:#fff;border:1px solid #f7f7f7;border-radius:4px;box-shadow:0 7px 14px #ccc;font-size:16px;margin:0 auto;max-width:40em;text-align:left}.pfield{margin:2em}.pdeck{font-size:14px;color:#777}.ptags{font-size:14px;color:#bbb}"
+ },
+ {
+  "name": "07-mcq-hidden-explanations-kept",
+  "deck": "Anatomy",
+  "tags": [
+   "mcq"
+  ],
+  "q": "<div class=\"mcq side-front\"><p>Which organ is this?</p><div class=\"answers\"><div class=\"answer\"><div class=\"at\"><p>Stomach</p></div><div class=\"exp\"><p>The stomach is the J-shaped organ under the diaphragm.</p></div></div><div class=\"answer\"><div class=\"at\"><p>Liver</p></div><div class=\"exp\"><p>The liver sits right of the stomach.</p></div></div></div></div>",
+  "a": "<div class=\"mcq side-back\"><p>Which organ is this?</p><div class=\"answers\"><div class=\"answer\"><div class=\"at\"><p>Stomach</p></div><div class=\"exp\"><p>The stomach is the J-shaped organ under the diaphragm.</p></div></div><div class=\"answer\"><div class=\"at\"><p>Liver</p></div><div class=\"exp\"><p>The liver sits right of the stomach.</p></div></div></div></div>",
+  "css": ".side-front .exp{display:none}.answer{background:#f1f1f1;margin:8px 0;padding:8px}.card{font-size:20px}"
+ }
+]
