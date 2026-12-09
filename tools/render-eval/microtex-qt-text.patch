@@ -1,0 +1,41 @@
+diff --git a/src/platform/qt/graphic_qt.cpp b/src/platform/qt/graphic_qt.cpp
+index 2d1a8a4..e907900 100644
+--- a/src/platform/qt/graphic_qt.cpp
++++ b/src/platform/qt/graphic_qt.cpp
+@@ -296,14 +296,22 @@ void Graphics2D_qt::drawChar(wchar_t c, float x, float y) {
+ 
+ void Graphics2D_qt::drawText(const std::wstring& t, float x, float y) {
+ 
+-  _painter->setFont(_font->getQFont());
++  // Local patch: Qt draws nothing for a 1pt font under a ~50x painter scale (and mishandles non-uniform scale),
++  // so draw glyph outlines at 100x and let the painter transform do the rest.
++  QFont qf = _font->getQFont();
++  qf.setPointSizeF(qf.pointSizeF() * 100.0);
+ 
+   QString text = wstring_to_QString(t);
+   //qInfo() << "text" << x << y << text << text.toLocal8Bit();
+   //for(size_t i=0; i<t.size(); ++i)
+   //  qInfo() << 'v' << int(t[i]);
+ 
+-  _painter->drawText(QPointF(x, y), text);
++  QPainterPath path;
++  path.addText(QPointF(x * 100.0, y * 100.0), qf, text);
++  _painter->save();
++  _painter->scale(0.01, 0.01);
++  _painter->fillPath(path, QBrush(_painter->pen().color()));
++  _painter->restore();
+ }
+ 
+ void Graphics2D_qt::drawLine(float x1, float y1, float x2, float y2) {
+diff --git a/src/platform/qt/graphic_qt.h b/src/platform/qt/graphic_qt.h
+index 4d041ca..75d9452 100644
+--- a/src/platform/qt/graphic_qt.h
++++ b/src/platform/qt/graphic_qt.h
+@@ -12,6 +12,7 @@
+ #include <QFont>
+ #include <QMap>
+ #include <QPainter>
++#include <QPainterPath>
+ #include <QString>
+ 
+ namespace tex {

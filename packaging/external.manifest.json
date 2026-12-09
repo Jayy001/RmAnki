@@ -1,0 +1,6 @@
+{
+    "name": "Anki Offline",
+    "description": "Offline Anki review client for reMarkable Paper Pro",
+    "application": "backend/anki.sh",
+    "qtfb": true
+}

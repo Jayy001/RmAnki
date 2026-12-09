@@ -1,0 +1,56 @@
+RmAnki Offline
+==============
+
+This project as a whole is distributed under the GNU Affero General Public
+License, version 3 or later (see LICENSE). It combines the components below.
+Each keeps its own licence; the texts ship in the source tree or upstream
+repositories named here.
+
+Source code in this repository
+------------------------------
+Component                         Licence            Where
+core/ (rmanki-core facade)        AGPL-3.0-or-later  core/Cargo.toml. Links Anki's rslib.
+ui/ (Qt6 UI, qtfb client, pen)    GPL-3.0            ui/LICENSE. Derived from the RmAnki prototype by
+                                                     Jayy001 (https://github.com/Jayy001/RmAnki), also GPL-3.0.
+                                                     GPLv3 section 13 and AGPLv3 section 13 allow the combination;
+                                                     the combined program is conveyed under the AGPL.
+tools/, scripts/, packaging/      AGPL-3.0-or-later  Original to this project.
+
+Fetched at build time (scripts/fetch-vendor.sh, pinned commits), not stored in this repository
+---------------------------------------------------------------------------------------------
+Component                         Licence                        Notes
+Anki rslib + ftl/core-repo        AGPL-3.0-or-later              https://github.com/ankitects/anki ; some parts BSD-3-Clause (see its LICENSE and CONTRIBUTORS).
+                                                                 Linked statically into librmanki_core.so.
+litehtml                          BSD-3-Clause                   https://github.com/litehtml/litehtml ; bundles gumbo (Apache-2.0).
+MicroTeX                          MIT                            https://github.com/NanoMichael/MicroTeX ; one local patch: tools/render-eval/microtex-qt-text.patch.
+MicroTeX fonts (res/)             see below                      Shipped in the package under backend/res/.
+tinyxml2                          zlib                           https://github.com/leethomason/tinyxml2
+
+MicroTeX font licences (res/fonts/licences/ and res/{greek,cyrillic}/LICENSE inside the package)
+  Computer Modern (Knuth licence): redistributable; a modified font must be renamed. The fonts are not modified.
+  AMS Euler / maths fonts: SIL Open Font License 1.1 (OFL.txt).
+  DSROM fonts: License_for_dsrom.txt.
+  greek/ and cyrillic/ fonts: GPL-3.0 (LICENSE file in each directory).
+
+Libraries shipped in the AppLoad package (copied from the reMarkable Paper Pro SDK 5.6.75, backend/libs/)
+---------------------------------------------------------------------------------------------------------
+Qt 6.8.2 (Core, Gui, DBus)        LGPL-3.0 (or GPL)  Dynamically linked; the libraries sit in backend/libs/ and can be replaced.
+                                                     Source: https://download.qt.io/ ; build recipe is reMarkable's SDK (https://developer.remarkable.com/).
+libstdc++, libgcc_s               GPL-3.0 with GCC Runtime Library Exception
+libsystemd, libglib, libcap       LGPL-2.1-or-later (libcap: BSD-3-Clause or GPL-2.0)
+libdbus                           AFL-2.1 or GPL-2.0-or-later
+ICU (libicu*)                     Unicode licence (ICU)
+HarfBuzz                          MIT
+FreeType                          FreeType Licence or GPL-2.0 (taken as FTL)
+fontconfig                        MIT-style
+libpng                            libpng licence
+expat                             MIT
+zlib, zstd, liblzma, PCRE2        zlib, BSD-3-Clause/GPL-2.0, public domain/0BSD, BSD-3-Clause
+
+The exact set is whatever scripts/package-appload.sh copies (it prints the list). glibc is not bundled.
+Qt and the other SDK libraries are not covered by this repository's licence. For LGPL libraries the corresponding
+source is available from the upstream projects and from reMarkable's SDK/OS source offer.
+
+The reMarkable SDK itself is not redistributed here; CI downloads it from reMarkable's public storage.
+Anki is a trademark of Ankitects Pty Ltd; AnkiWeb is its service. This project is not affiliated with either.
+reMarkable is a trademark of reMarkable AS.

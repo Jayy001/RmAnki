@@ -1,0 +1,25 @@
+[package]
+name = "rmanki-core"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+anki = { path = "../vendor/anki/rslib", features = ["rustls"] }
+anki_proto = { path = "../vendor/anki/rslib/proto" }
+prost = "0.14"
+serde_json = "1"
+regex = "1"
+percent-encoding = "2"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+
+[workspace]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "unwind" # facade uses catch_unwind; abort would kill the host app on any rslib panic

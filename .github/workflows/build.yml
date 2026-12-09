@@ -1,0 +1,136 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  # Official reMarkable Paper Pro ("ferrari") SDK for OS 5.6.75, listed at https://developer.remarkable.com/links
+  SDK_URL: https://storage.googleapis.com/remarkable-codex-toolchain/3.26.0.68/ferrari/remarkable-production-image-5.6.75-ferrari-public-x86_64-toolchain.sh
+  SDK_SHA256: 5fc891f48aeee3191a104bb1f61e0a4ac4e8392ca28328b6a6fbdf8bc00ca13a
+  RM_SDK: /opt/remarkable-sdk
+  PROTOC_URL: https://github.com/protocolbuffers/protobuf/releases/download/v31.1/protoc-31.1-linux-x86_64.zip
+  PROTOC_SHA256: 96553041f1a91ea0efee963cb16f462f5985b4d65365f3907414c360044d8065
+
+jobs:
+  host:
+    name: core tests (x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: sudo apt-get update && sudo apt-get install -y unzip
+      - name: protoc 31.1 (the version Anki pins)
+        run: |
+          curl -fL --retry 5 -o protoc.zip "$PROTOC_URL"
+          echo "$PROTOC_SHA256  protoc.zip" | sha256sum -c -
+          unzip -q protoc.zip -d "$HOME/protoc" && echo "$HOME/protoc/bin" >> "$GITHUB_PATH"
+      - name: Vendor sources
+        run: scripts/fetch-vendor.sh
+      - name: Rust toolchain (version from vendor/anki/rust-toolchain.toml)
+        run: |
+          CH=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' vendor/anki/rust-toolchain.toml)
+          rustup toolchain install "$CH" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$CH" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Descriptors and core tests
+        run: |
+          scripts/gen-descriptors.sh
+          scripts/test-core.sh
+
+  device:
+    name: package (aarch64, reMarkable SDK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Packages
+        run: sudo apt-get update && sudo apt-get install -y cmake unzip xz-utils binutils file
+      - name: protoc 31.1 (the version Anki pins)
+        run: |
+          curl -fL --retry 5 -o protoc.zip "$PROTOC_URL"
+          echo "$PROTOC_SHA256  protoc.zip" | sha256sum -c -
+          unzip -q protoc.zip -d "$HOME/protoc" && echo "$HOME/protoc/bin" >> "$GITHUB_PATH"
+      - name: Vendor sources
+        run: scripts/fetch-vendor.sh
+      - name: Rust toolchain (version from vendor/anki/rust-toolchain.toml)
+        run: |
+          CH=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' vendor/anki/rust-toolchain.toml)
+          rustup toolchain install "$CH" --profile minimal -t aarch64-unknown-linux-gnu
+          echo "RUSTUP_TOOLCHAIN=$CH" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Cache SDK installer (488 MB)
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/sdk-installer
+          key: rm-sdk-${{ env.SDK_SHA256 }}
+      - name: Download SDK installer
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/sdk-installer
+          curl -fL --retry 5 -o ~/sdk-installer/sdk.sh "$SDK_URL"
+      - name: Verify and install SDK
+        run: |
+          echo "$SDK_SHA256  $HOME/sdk-installer/sdk.sh" | sha256sum -c -
+          sudo mkdir -p "$RM_SDK" && sudo chown "$USER" "$RM_SDK"
+          sh ~/sdk-installer/sdk.sh -y -d "$RM_SDK"
+          cat "$RM_SDK"/version-*
+          df -h /
+      - name: Descriptors
+        run: scripts/gen-descriptors.sh
+      - name: Build core (aarch64)
+        run: scripts/build-core-aarch64.sh
+      - name: Build UI (aarch64)
+        run: scripts/build-ui-aarch64.sh
+      - name: Package
+        run: |
+          scripts/package-appload.sh
+          cd dist && sha256sum rmanki-appload.tar.gz | tee rmanki-appload.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rmanki-appload
+          path: |
+            dist/rmanki-appload.tar.gz
+            dist/rmanki-appload.tar.gz.sha256
+
+  release:
+    name: GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [host, device]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rmanki-appload
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum -c rmanki-appload.tar.gz.sha256
+          gh release create "$GITHUB_REF_NAME" rmanki-appload.tar.gz rmanki-appload.tar.gz.sha256 \
+            --title "$GITHUB_REF_NAME" --generate-notes

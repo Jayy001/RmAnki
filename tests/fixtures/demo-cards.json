@@ -1,0 +1,200 @@
+[
+  {
+    "a": "Which planet is the largest in this picture?<br><img src=\"planets.png\">\n\n<hr id=answer>\n\nJupiter, by a wide margin",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196803,
+    "q": "Which planet is the largest in this picture?<br><img src=\"planets.png\">"
+  },
+  {
+    "a": "Which day had the highest value?\n\n<hr id=answer>\n\nThursday (9)<br><img src=\"bar chart.png\">",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196804,
+    "q": "Which day had the highest value?"
+  },
+  {
+    "a": "How many hues are in the colour wheel?<br><img src=\"wheel.png\">\n\n<hr id=answer>\n\n72 slices of 5 degrees = a full 360",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196805,
+    "q": "How many hues are in the colour wheel?<br><img src=\"wheel.png\">"
+  },
+  {
+    "a": "Describe this scene.<br><img src=\"sunset.jpg\">\n\n<hr id=answer>\n\nA sunset over a mountain range (big 1400x900 JPEG, to test scaling)",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196806,
+    "q": "Describe this scene.<br><img src=\"sunset.jpg\">"
+  },
+  {
+    "a": "Name the four parts in the diagram.<br><img src=\"diagram.png\">\n\n<hr id=answer>\n\nHeart, Lungs, Body, Brain",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196807,
+    "q": "Name the four parts in the diagram.<br><img src=\"diagram.png\">"
+  },
+  {
+    "a": "Two small images inline: <img src=\"coin.png\"> and <img src=\"coin.png\"> how many coins?\n\n<hr id=answer>\n\nTwo <img src=\"coin.png\">&nbsp;<img src=\"coin.png\">",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196808,
+    "q": "Two small images inline: <img src=\"coin.png\"> and <img src=\"coin.png\"> how many coins?"
+  },
+  {
+    "a": "The <span class=\"cloze\" data-ordinal=\"1\">largest</span> planet shown is <span class=\"cloze-inactive\" data-ordinal=\"2\">Jupiter</span>.<br><img src=\"planets.png\"><br>\n",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n.cloze {\n    font-weight: bold;\n    color: blue;\n}\n.nightMode .cloze {\n    color: lightblue;\n}\n",
+    "id": 1796827196809,
+    "q": "The <span class=\"cloze\" data-cloze=\"largest\" data-ordinal=\"1\">[...]</span> planet shown is <span class=\"cloze-inactive\" data-ordinal=\"2\">Jupiter</span>.<br><img src=\"planets.png\">"
+  },
+  {
+    "a": "The <span class=\"cloze-inactive\" data-ordinal=\"1\">largest</span> planet shown is <span class=\"cloze\" data-ordinal=\"2\">Jupiter</span>.<br><img src=\"planets.png\"><br>\n",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n.cloze {\n    font-weight: bold;\n    color: blue;\n}\n.nightMode .cloze {\n    color: lightblue;\n}\n",
+    "id": 1796827196810,
+    "q": "The <span class=\"cloze-inactive\" data-ordinal=\"1\">largest</span> planet shown is <span class=\"cloze\" data-cloze=\"Jupiter\" data-ordinal=\"2\">[...]</span>.<br><img src=\"planets.png\">"
+  },
+  {
+    "a": "<div class=\"term\">Photosynthesis</div><div class=\"hint\">hint: plants</div>\n\n<hr id=answer>\n\nTurning light, water and CO<sub>2</sub> into sugar and O<sub>2</sub>.",
+    "css": ".card { font-family: serif; font-size: 34px; text-align: left; color: #1a1a1a; background: #fafafa; }\n        .term { font-size: 56px; font-weight: bold; border-bottom: 4px solid #333; }\n        .hint { color: #666; font-style: italic; } table { border-collapse: collapse; } td, th { border: 2px solid #333; padding: 8px 16px; }",
+    "id": 1796827196811,
+    "q": "<div class=\"term\">Photosynthesis</div><div class=\"hint\">hint: plants</div>"
+  },
+  {
+    "a": "Compare the two:\n\n<hr id=answer>\n\n<table><tr><th></th><th>Cat</th><th>Dog</th></tr><tr><td>Legs</td><td>4</td><td>4</td></tr><tr><td>Sound</td><td>meow</td><td>woof</td></tr></table>",
+    "css": ".card { font-family: serif; font-size: 34px; text-align: left; color: #1a1a1a; background: #fafafa; }\n        .term { font-size: 56px; font-weight: bold; border-bottom: 4px solid #333; }\n        .hint { color: #666; font-style: italic; } table { border-collapse: collapse; } td, th { border: 2px solid #333; padding: 8px 16px; }",
+    "id": 1796827196812,
+    "q": "Compare the two:"
+  },
+  {
+    "a": "Order the steps of making tea.\n\n<hr id=answer>\n\n<ol><li>Boil water</li><li>Add tea<ul><li>loose leaf</li><li>or a bag</li></ul></li><li>Wait 3 minutes</li><li>Remove the tea</li></ol>",
+    "css": ".card { font-family: serif; font-size: 34px; text-align: left; color: #1a1a1a; background: #fafafa; }\n        .term { font-size: 56px; font-weight: bold; border-bottom: 4px solid #333; }\n        .hint { color: #666; font-style: italic; } table { border-collapse: collapse; } td, th { border: 2px solid #333; padding: 8px 16px; }",
+    "id": 1796827196813,
+    "q": "Order the steps of making tea."
+  },
+  {
+    "a": "cat\n\n<hr id=answer>\n\ngato",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196814,
+    "q": "cat"
+  },
+  {
+    "a": "gato\n\n<hr id=answer>\n\ncat",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196815,
+    "q": "gato"
+  },
+  {
+    "a": "thank you\n\n<hr id=answer>\n\ngracias",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196816,
+    "q": "thank you"
+  },
+  {
+    "a": "gracias\n\n<hr id=answer>\n\nthank you",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196817,
+    "q": "gracias"
+  },
+  {
+    "a": "Play the chime\n\n<hr id=answer>\n\nDing [sound:chime.mp3] (audio is not played on this device)",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196818,
+    "q": "Play the chime"
+  },
+  {
+    "a": "<span class=\"cloze-inactive\" data-ordinal=\"1\">Paris</span> is the capital of <span class=\"cloze\" data-ordinal=\"2\">France</span>, on the river <span class=\"cloze-inactive\" data-ordinal=\"3\">Seine</span>.<br>\n",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n.cloze {\n    font-weight: bold;\n    color: blue;\n}\n.nightMode .cloze {\n    color: lightblue;\n}\n",
+    "id": 1796827196819,
+    "q": "<span class=\"cloze-inactive\" data-ordinal=\"1\">Paris</span> is the capital of <span class=\"cloze\" data-cloze=\"France\" data-ordinal=\"2\">[...]</span>, on the river <span class=\"cloze-inactive\" data-ordinal=\"3\">Seine</span>."
+  },
+  {
+    "a": "<span class=\"cloze-inactive\" data-ordinal=\"1\">Paris</span> is the capital of <span class=\"cloze-inactive\" data-ordinal=\"2\">France</span>, on the river <span class=\"cloze\" data-ordinal=\"3\">Seine</span>.<br>\n",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n.cloze {\n    font-weight: bold;\n    color: blue;\n}\n.nightMode .cloze {\n    color: lightblue;\n}\n",
+    "id": 1796827196820,
+    "q": "<span class=\"cloze-inactive\" data-ordinal=\"1\">Paris</span> is the capital of <span class=\"cloze-inactive\" data-ordinal=\"2\">France</span>, on the river <span class=\"cloze\" data-cloze=\"Seine\" data-ordinal=\"3\">[...]</span>."
+  },
+  {
+    "a": "<span class=\"cloze\" data-ordinal=\"1\">Paris</span> is the capital of <span class=\"cloze-inactive\" data-ordinal=\"2\">France</span>, on the river <span class=\"cloze-inactive\" data-ordinal=\"3\">Seine</span>.<br>\n",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n.cloze {\n    font-weight: bold;\n    color: blue;\n}\n.nightMode .cloze {\n    color: lightblue;\n}\n",
+    "id": 1796827196821,
+    "q": "<span class=\"cloze\" data-cloze=\"Paris\" data-ordinal=\"1\">[...]</span> is the capital of <span class=\"cloze-inactive\" data-ordinal=\"2\">France</span>, on the river <span class=\"cloze-inactive\" data-ordinal=\"3\">Seine</span>."
+  },
+  {
+    "a": "Area of a circle with radius r?\n\n<hr id=answer>\n\n\\(A=\\pi r^2\\)",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196822,
+    "q": "Area of a circle with radius r?"
+  },
+  {
+    "a": "Quadratic formula?\n\n<hr id=answer>\n\n\\[x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}\\]",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196823,
+    "q": "Quadratic formula?"
+  },
+  {
+    "a": "Euler's identity?\n\n<hr id=answer>\n\n\\(e^{i\\pi}+1=0\\)",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196824,
+    "q": "Euler's identity?"
+  },
+  {
+    "a": "Sum of the first n integers?\n\n<hr id=answer>\n\n\\[\\sum_{k=1}^{n}k=\\frac{n(n+1)}{2}\\]",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196825,
+    "q": "Sum of the first n integers?"
+  },
+  {
+    "a": "Card with a script (should show a notice)\n\n<hr id=answer>\n\nVisible text <script>document.write('hidden')</script> after the script",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196826,
+    "q": "Card with a script (should show a notice)"
+  },
+  {
+    "a": "Missing image\n\n<hr id=answer>\n\nAnswer <img src=\"does-not-exist.png\"> after a missing image",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196827,
+    "q": "Missing image"
+  },
+  {
+    "a": "A very long answer\n\n<hr id=answer>\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. ",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196828,
+    "q": "A very long answer"
+  },
+  {
+    "a": "Unicode: 日本語 العربية Ελληνικά emoji 🙂\n\n<hr id=answer>\n\nRight-to-left: مرحبا بالعالم",
+    "css": ".card {\n    font-family: arial;\n    font-size: 20px;\n    line-height: 1.5;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196829,
+    "q": "Unicode: 日本語 العربية Ελληνικά emoji 🙂"
+  },
+  {
+    "a": "<div>Farm map: hide all</div>\n<div style=\"display: none\"><div class=\"cloze-highlight\" data-ordinal=\"1\" data-shape=\"rect\" data-left=\"0.075\" data-top=\"0.12\" data-width=\"0.25\" data-height=\"0.24\" data-occludeInactive=\"1\" ></div><div class=\"cloze-inactive\" data-ordinal=\"2\" data-shape=\"rect\" data-left=\"0.4125\" data-top=\"0.14\" data-width=\"0.25\" data-height=\"0.22\" data-occludeInactive=\"1\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n\n<div><button id=\"toggle\">Toggle Masks</button></div>\n<div>Barn and mill</div>\n",
+    "css": "#image-occlusion-canvas {\n    --inactive-shape-color: #ffeba2;\n    --active-shape-color: #ff8e8e;\n    --inactive-shape-border: 1px #212121;\n    --active-shape-border: 1px #212121;\n    --highlight-shape-color: #ff8e8e00;\n    --highlight-shape-border: 1px #ff8e8e;\n}\n\n.card {\n    font-family: arial;\n    font-size: 20px;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196830,
+    "q": "<div>Farm map: hide all</div>\n<div style=\"display: none\"><div class=\"cloze\" data-ordinal=\"1\" data-shape=\"rect\" data-left=\"0.075\" data-top=\"0.12\" data-width=\"0.25\" data-height=\"0.24\" data-occludeInactive=\"1\" ></div><div class=\"cloze-inactive\" data-ordinal=\"2\" data-shape=\"rect\" data-left=\"0.4125\" data-top=\"0.14\" data-width=\"0.25\" data-height=\"0.22\" data-occludeInactive=\"1\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n"
+  },
+  {
+    "a": "<div>Farm map: hide all</div>\n<div style=\"display: none\"><div class=\"cloze-inactive\" data-ordinal=\"1\" data-shape=\"rect\" data-left=\"0.075\" data-top=\"0.12\" data-width=\"0.25\" data-height=\"0.24\" data-occludeInactive=\"1\" ></div><div class=\"cloze-highlight\" data-ordinal=\"2\" data-shape=\"rect\" data-left=\"0.4125\" data-top=\"0.14\" data-width=\"0.25\" data-height=\"0.22\" data-occludeInactive=\"1\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n\n<div><button id=\"toggle\">Toggle Masks</button></div>\n<div>Barn and mill</div>\n",
+    "css": "#image-occlusion-canvas {\n    --inactive-shape-color: #ffeba2;\n    --active-shape-color: #ff8e8e;\n    --inactive-shape-border: 1px #212121;\n    --active-shape-border: 1px #212121;\n    --highlight-shape-color: #ff8e8e00;\n    --highlight-shape-border: 1px #ff8e8e;\n}\n\n.card {\n    font-family: arial;\n    font-size: 20px;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196831,
+    "q": "<div>Farm map: hide all</div>\n<div style=\"display: none\"><div class=\"cloze-inactive\" data-ordinal=\"1\" data-shape=\"rect\" data-left=\"0.075\" data-top=\"0.12\" data-width=\"0.25\" data-height=\"0.24\" data-occludeInactive=\"1\" ></div><div class=\"cloze\" data-ordinal=\"2\" data-shape=\"rect\" data-left=\"0.4125\" data-top=\"0.14\" data-width=\"0.25\" data-height=\"0.22\" data-occludeInactive=\"1\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n"
+  },
+  {
+    "a": "<div>Farm map: hide one</div>\n<div style=\"display: none\"><div class=\"cloze-inactive\" data-ordinal=\"1\" data-shape=\"rect\" data-left=\"0.7\" data-top=\"0.52\" data-width=\"0.2375\" data-height=\"0.3\" ></div><div class=\"cloze-highlight\" data-ordinal=\"2\" data-shape=\"rect\" data-left=\"0.1\" data-top=\"0.6\" data-width=\"0.2875\" data-height=\"0.26\" ></div><div class=\"cloze-inactive\" data-ordinal=\"3\" data-shape=\"rect\" data-left=\"0.075\" data-top=\"0.12\" data-width=\"0.25\" data-height=\"0.24\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n\n<div><button id=\"toggle\">Toggle Masks</button></div>\n\n",
+    "css": "#image-occlusion-canvas {\n    --inactive-shape-color: #ffeba2;\n    --active-shape-color: #ff8e8e;\n    --inactive-shape-border: 1px #212121;\n    --active-shape-border: 1px #212121;\n    --highlight-shape-color: #ff8e8e00;\n    --highlight-shape-border: 1px #ff8e8e;\n}\n\n.card {\n    font-family: arial;\n    font-size: 20px;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196832,
+    "q": "<div>Farm map: hide one</div>\n<div style=\"display: none\"><div class=\"cloze-inactive\" data-ordinal=\"1\" data-shape=\"rect\" data-left=\"0.7\" data-top=\"0.52\" data-width=\"0.2375\" data-height=\"0.3\" ></div><div class=\"cloze\" data-ordinal=\"2\" data-shape=\"rect\" data-left=\"0.1\" data-top=\"0.6\" data-width=\"0.2875\" data-height=\"0.26\" ></div><div class=\"cloze-inactive\" data-ordinal=\"3\" data-shape=\"rect\" data-left=\"0.075\" data-top=\"0.12\" data-width=\"0.25\" data-height=\"0.24\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n"
+  },
+  {
+    "a": "<div>Farm map: hide one</div>\n<div style=\"display: none\"><div class=\"cloze-highlight\" data-ordinal=\"1\" data-shape=\"rect\" data-left=\"0.7\" data-top=\"0.52\" data-width=\"0.2375\" data-height=\"0.3\" ></div><div class=\"cloze-inactive\" data-ordinal=\"2\" data-shape=\"rect\" data-left=\"0.1\" data-top=\"0.6\" data-width=\"0.2875\" data-height=\"0.26\" ></div><div class=\"cloze-inactive\" data-ordinal=\"3\" data-shape=\"rect\" data-left=\"0.075\" data-top=\"0.12\" data-width=\"0.25\" data-height=\"0.24\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n\n<div><button id=\"toggle\">Toggle Masks</button></div>\n\n",
+    "css": "#image-occlusion-canvas {\n    --inactive-shape-color: #ffeba2;\n    --active-shape-color: #ff8e8e;\n    --inactive-shape-border: 1px #212121;\n    --active-shape-border: 1px #212121;\n    --highlight-shape-color: #ff8e8e00;\n    --highlight-shape-border: 1px #ff8e8e;\n}\n\n.card {\n    font-family: arial;\n    font-size: 20px;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196833,
+    "q": "<div>Farm map: hide one</div>\n<div style=\"display: none\"><div class=\"cloze\" data-ordinal=\"1\" data-shape=\"rect\" data-left=\"0.7\" data-top=\"0.52\" data-width=\"0.2375\" data-height=\"0.3\" ></div><div class=\"cloze-inactive\" data-ordinal=\"2\" data-shape=\"rect\" data-left=\"0.1\" data-top=\"0.6\" data-width=\"0.2875\" data-height=\"0.26\" ></div><div class=\"cloze-inactive\" data-ordinal=\"3\" data-shape=\"rect\" data-left=\"0.075\" data-top=\"0.12\" data-width=\"0.25\" data-height=\"0.24\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n"
+  },
+  {
+    "a": "<div>Farm map: hide one</div>\n<div style=\"display: none\"><div class=\"cloze-inactive\" data-ordinal=\"1\" data-shape=\"rect\" data-left=\"0.7\" data-top=\"0.52\" data-width=\"0.2375\" data-height=\"0.3\" ></div><div class=\"cloze-inactive\" data-ordinal=\"2\" data-shape=\"rect\" data-left=\"0.1\" data-top=\"0.6\" data-width=\"0.2875\" data-height=\"0.26\" ></div><div class=\"cloze-highlight\" data-ordinal=\"3\" data-shape=\"rect\" data-left=\"0.075\" data-top=\"0.12\" data-width=\"0.25\" data-height=\"0.24\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n\n<div><button id=\"toggle\">Toggle Masks</button></div>\n\n",
+    "css": "#image-occlusion-canvas {\n    --inactive-shape-color: #ffeba2;\n    --active-shape-color: #ff8e8e;\n    --inactive-shape-border: 1px #212121;\n    --active-shape-border: 1px #212121;\n    --highlight-shape-color: #ff8e8e00;\n    --highlight-shape-border: 1px #ff8e8e;\n}\n\n.card {\n    font-family: arial;\n    font-size: 20px;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196834,
+    "q": "<div>Farm map: hide one</div>\n<div style=\"display: none\"><div class=\"cloze-inactive\" data-ordinal=\"1\" data-shape=\"rect\" data-left=\"0.7\" data-top=\"0.52\" data-width=\"0.2375\" data-height=\"0.3\" ></div><div class=\"cloze-inactive\" data-ordinal=\"2\" data-shape=\"rect\" data-left=\"0.1\" data-top=\"0.6\" data-width=\"0.2875\" data-height=\"0.26\" ></div><div class=\"cloze\" data-ordinal=\"3\" data-shape=\"rect\" data-left=\"0.075\" data-top=\"0.12\" data-width=\"0.25\" data-height=\"0.24\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n"
+  },
+  {
+    "a": "<div>Farm map: ellipse</div>\n<div style=\"display: none\"><div class=\"cloze-highlight\" data-ordinal=\"1\" data-shape=\"ellipse\" data-left=\"0.45\" data-top=\"0.58\" data-rx=\"0.06\" data-ry=\"0.1\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n\n<div><button id=\"toggle\">Toggle Masks</button></div>\n\n",
+    "css": "#image-occlusion-canvas {\n    --inactive-shape-color: #ffeba2;\n    --active-shape-color: #ff8e8e;\n    --inactive-shape-border: 1px #212121;\n    --active-shape-border: 1px #212121;\n    --highlight-shape-color: #ff8e8e00;\n    --highlight-shape-border: 1px #ff8e8e;\n}\n\n.card {\n    font-family: arial;\n    font-size: 20px;\n    text-align: center;\n    color: black;\n    background-color: white;\n}\n",
+    "id": 1796827196835,
+    "q": "<div>Farm map: ellipse</div>\n<div style=\"display: none\"><div class=\"cloze\" data-ordinal=\"1\" data-shape=\"ellipse\" data-left=\"0.45\" data-top=\"0.58\" data-rx=\"0.06\" data-ry=\"0.1\" ></div></div>\n<div id=\"err\"></div>\n<div id=\"image-occlusion-container\">\n    <img src=\"farm-map.png\">\n    <canvas id=\"image-occlusion-canvas\"></canvas>\n</div>\n<script>\ntry {\n    anki.imageOcclusion.setup();\n} catch (exc) {\n    document.getElementById(\"err\").innerHTML = `Error loading image occlusion. Is your Anki version up to date?<br><br>${exc}`;\n}\n</script>\n"
+  }
+]
