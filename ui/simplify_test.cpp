@@ -10,19 +10,19 @@ static int fails = 0;
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
-    Ctx c; c.deck = "Anatomy::Roots"; c.tags = {"combining_form", "anatomy"};
+    Ctx c; c.deck = "Anatomy::Roots"; c.tags = {"root_word", "anatomy"};
     // rule: deck path / tag line / labels dropped, content kept
-    const QString q = "<div class=\"card-container\"><div class=\"deck\">Anatomy::Roots::Heart and vessels</div><div>Front</div><div class=\"f\">Cardi/o-</div><div class=\"tags\">combining_form anatomy</div></div>";
+    const QString q = "<div class=\"card-container\"><div class=\"deck\">Anatomy::Roots::Heart and vessels</div><div>Front</div><div class=\"f\">Cardi/o-</div><div class=\"tags\">root_word anatomy</div></div>";
     const QString sq = html(q, c);
-    CHECK(sq.contains("Cardi/o-")); CHECK(!sq.contains("Skin, hair")); CHECK(!sq.contains("combining_form")); CHECK(!sq.contains(">Front<"));
+    CHECK(sq.contains("Cardi/o-")); CHECK(!sq.contains("Nerves, brain")); CHECK(!sq.contains("root_word")); CHECK(!sq.contains(">Front<"));
     CHECK(isNoiseText("Anatomy::Roots", c)); CHECK(isNoiseText("A::B::C", c)); CHECK(!isNoiseText("std::vector", c));
     CHECK(isNoiseText("Answer:", c)); CHECK(!isNoiseText("A", c)); CHECK(html("<div>Back</div>", c).contains("Back")); CHECK(!isNoiseText("Answering machines", c));
-    CHECK(isNoiseText("anatomy combining_form", c)); CHECK(!isNoiseText("anatomy of the heart", c));
+    CHECK(isNoiseText("anatomy root_word", c)); CHECK(!isNoiseText("anatomy of the heart", c));
     // rule: answer repeats the question -> shown once
     c.answer = true; c.question = q;
-    const QString a = "<div class=\"card-container\"><div class=\"deck\">Anatomy::Roots::Heart and vessels</div><div class=\"f\">Cardi/o-</div><div><b>Definition:</b> shield-shaped</div><div class=\"tags\">combining_form anatomy</div></div>";
+    const QString a = "<div class=\"card-container\"><div class=\"deck\">Anatomy::Roots::Heart and vessels</div><div class=\"f\">Cardi/o-</div><div><b>Definition:</b> shield-shaped</div><div class=\"tags\">root_word anatomy</div></div>";
     const QString sa = html(a, c);
-    CHECK(!sa.contains("Cardi/o-")); CHECK(sa.contains("Definition:")); CHECK(!sa.contains("combining_form"));
+    CHECK(!sa.contains("Cardi/o-")); CHECK(sa.contains("Definition:")); CHECK(!sa.contains("root_word"));
     CHECK(dedupeQuestion("<div>Q</div><hr id=answer><div>A</div>", Ctx{"", {}, "<div>Q</div>", true}) == "<div>A</div>");
     CHECK(dedupeQuestion("<div>Q</div><div>A</div>", Ctx{"", {}, "<div>Q</div>", true}) == "<div>A</div>");
     { Ctx k; k.answer = true; k.question = "<div>Same</div>"; CHECK(dedupeQuestion("<p>Same</p>", k).contains("Same")); } // never empties an answer
